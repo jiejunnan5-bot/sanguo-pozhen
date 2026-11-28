@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101215"><title>三国破阵 · 虎牢关之战</title>
+  <meta name="description" content="选择关羽、赵云或张飞，逐营突围，在虎牢关决战吕布。">
+  <link rel="stylesheet" href="style.css?v=10"><link rel="stylesheet" href="battle.css?v=10"><link rel="stylesheet" href="training.css?v=10">
+</head>
+<body>
+<svg class="sprite-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <symbol id="i-brand" viewBox="0 0 32 32"><path fill="currentColor" d="M13 2h6v4h4v3h3v5h2v10h-4v-6h-3v3h-4v7h-2v-7h-4v-3H8v6H4V14h2V9h3V6h4z"/><path fill="#b9362a" d="M8 12h16v2H8zm2 3h5v3h-3v-1h-2zm7 0h5v2h-2v1h-3z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M6 10v10h12V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-swords" viewBox="0 0 24 24"><path d="m3 3 4 1 12 12-3 3L4 7zm12 16 4-4m-1 4 3 3M20 3l-4 1-3 3m2 3 5-5zm-9 12-4 4m2-7 6 6m-3-6 2-2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><path d="M6 3h14v15h-3M6 3v14m0-14H4v4h2m-3 10h14v2c0 3-4 3-4 0v-2m-10 0v2c0 2 1 2 3 2h8M9 7h7m-7 4h7"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/></symbol>
+  <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V3m0 1h14l-4 5 4 4H5"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10c2 0 3 1 4 4l1 5c1 4-2 5-4 3l-3-3H9l-3 3c-2 2-5 1-4-3l1-5q1-4 4-4zM8 9v5m-2-2h5m4-1h1m2 2h1"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 24 24"><path d="M20 5v10H5m5-5-5 5 5 5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 3h3v2h3v2h3v2h3v2h3v2h-3v2h-3v2h-3v2H8v2H5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M2 6h20v13H2zm4 4h1m3 0h1m3 0h1m3 0h1M6 13h1m3 0h1m3 0h1m3 0h1m-10 3h7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="m6 3 4 7m8-7-4 7M6 3h5l3 6m4-6h-5"/><circle cx="12" cy="15" r="6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></symbol>
+ </defs>
+</svg>
+<header class="topbar"><div class="wrap top-inner">
+ <a href="#lobby" class="brand" aria-label="三国破阵首页"><span class="crest"><svg><use href="#i-brand"/></svg></span><span><strong>三国破阵</strong><small>THREE KINGDOMS</small></span></a>
+ <nav aria-label="主导航">
+  <button data-view="lobby" class="active"><svg><use href="#i-home"/></svg>征战大厅</button>
+  <button data-view="heroes"><svg><use href="#i-book"/></svg>武将图鉴</button>
+  <button data-view="history"><svg><use href="#i-record"/></svg>征战记录</button>
+ </nav>
+ <button id="sound" class="sound" title="切换配乐与音效"></button>
+</div></header>
+<main class="wrap">
+ <section id="lobby" class="view">
+  <div class="hero-banner">
+   <div class="hero-text">
+    <div class="chapter"><svg><use href="#i-flag"/></svg>第一章<span></span>讨董联军</div>
+    <h1>虎牢关之战</h1><p class="eng-title">BATTLE OF HULAO PASS</p>
+    <p class="intro">提一柄寻常兵刃，出先锋营，过军粮渡，虎牢关前会吕布。</p>
+    <div class="difficulty-row" role="group" aria-label="征战难度"><span>征战难度</span><button data-difficulty="recruit">新兵</button><button data-difficulty="veteran">校尉</button><button data-difficulty="legend">无双</button><small id="difficulty-hint"></small></div><div class="hero-actions"><button id="start" class="primary"><svg><use href="#i-play"/></svg>开始征战</button><button class="secondary guide"><svg><use href="#i-pad"/></svg>操作指南</button></div>
+   </div>
+   <div class="banner-coord"><span class="crosshair"></span> 关隘 · 虎牢</div>
+   <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  </div>
+  <section class="warrior-section"><div class="section-head"><div class="head-title"><svg><use href="#i-swords"/></svg><h2>选择武将</h2><small>SELECT WARRIOR</small></div><span class="count">可用武将 <b>03</b></span></div>
+   <div class="heroes-grid" id="cards" role="group" aria-label="选择出征武将"></div>
+  </section>
+  <section class="quick-controls" aria-label="快捷操作"><div class="quick-heading"><svg><use href="#i-keyboard"/></svg>操作速览</div>
+   <div class="touch-summary"><b>左摇杆</b> 移动　<b>普攻</b> 每点一下出一招　<b>战技</b> 25 战意　<b>绝技</b> 100–130 战意　<b>闪避</b> 短步脱离</div>
+   <div class="binding"><kbd>W A S D</kbd>移动</div><div class="binding"><kbd>空格 / 左键</kbd>普攻</div><div class="binding"><kbd>Q</kbd>战技</div><div class="binding"><kbd>R</kbd>绝技</div><div class="binding"><kbd>SHIFT</kbd>闪避</div><div class="binding"><kbd>ESC</kbd>暂停</div><button class="more-help guide" aria-label="查看完整操作指南">?</button>
+  </section>
+  <section class="campaign-route"><div class="section-head"><div class="head-title"><svg><use href="#i-flag"/></svg><h2>行军路线</h2><small>CAMPAIGN ROUTE</small></div></div><ol>
+   <li><span class="route-mark act1">壹</span><div><small>第 1–3 关</small><h3>先锋营 · 华雄</h3><p>引华雄踏入闸口，听到锁链响便从闸下撤开。</p></div></li>
+   <li><span class="route-mark act2">贰</span><div><small>第 4–6 关</small><h3>渡口 · 张辽</h3><p>水闸一开，急流向东。借水将张辽推向系船桩。</p></div></li>
+   <li><span class="route-mark act3">叁</span><div><small>第 7–9 关</small><h3>虎牢关 · 吕布</h3><p>第八关出营可买马。设法震落殿梁，截断吕布的追击。</p></div></li>
+  </ol></section>
+ </section>
+ <section id="heroes" class="view subview" hidden><div class="section-head"><div class="head-title"><svg><use href="#i-book"/></svg><h2>武将图鉴</h2><small>WARRIOR CODEX</small></div></div><div id="codex" class="codex-grid"></div></section>
+ <section id="history" class="view subview" hidden><div class="section-head"><div class="head-title"><svg><use href="#i-record"/></svg><h2>征战记录</h2><small>BATTLE RECORDS</small></div></div><div id="records"></div></section>
+</main>
+<footer class="wrap"><span><i></i> 三国破阵 <em>/</em> THREE KINGDOMS</span><span>单机模式 <em>·</em> VER 10.0</span></footer>
+<dialog id="guide-dialog"><div class="dialog-top"><div class="head-title"><svg><use href="#i-pad"/></svg><h2>操作指南</h2></div><button id="close-guide" class="icon-btn" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <div class="guide-list">
+  <p class="touch-guide"><kbd>移动 / 攻击</kbd><span>左手拖摇杆走位，右手点普攻。武将朝身边的敌人或物件出招，每点一次接一式。</span></p>
+  <p class="touch-guide"><kbd>战技 / 绝技</kbd><span>普攻命中积攒战意。点一次战技自动接完当前品阶的招式，消耗 25 点。绝技消耗 100–130 点，段间推摇杆可调整下一招方向。</span></p>
+  <p class="keyboard-guide"><kbd>W A S D</kbd><span>移动走位。按空格或左键单击战场，武将朝身边的敌人或物件挥击，每按一次接一式。</span></p>
+  <p class="keyboard-guide"><kbd>Q / R</kbd><span>普通战技一阶一招、二阶两招、三阶三招。按一次 Q 自动连完，消耗 25 战意。R 绝技消耗 100–130 战意，段间用 WASD 调整下一招方向。</span></p>
+  <p class="keyboard-guide"><kbd>SHIFT</kbd><span>向移动方向短闪，起步短暂无敌。冷却结束后可再次闪避。</span></p>
+  <p><kbd>属性</kbd><span>顶栏显示相对出征时的累计加成，商店显示相对已装备的本次提升。伤害按全段命中单个无甲敌人计算。</span></p>
+  <p><kbd>清营</kbd><span>战利品二选一。首营可选兵器或钱囊。铜钱随身带到后面的商店。</span></p>
+  <p><kbd>升级</kbd><span>击破敌军获得经验。每升一级获得 1 技能点，体力上限和当前体力各加 3。最高 7 级，共可分配 6 点。</span></p>
+  <p><kbd>补给</kbd><span>小兵偶尔留下能恢复 5% 体力上限的血包。清营干粮恢复 8%，首领药散恢复 15%，军需金疮药恢复 20%。</span></p>
+  <p><kbd>军需</kbd><span>第 2、5、8 关出营时整备，出阵后直接迎战主将。每件装备单独定价，可以攒钱直接买名兵、重甲或名马。</span></p>
+  <p><kbd>行囊</kbd><span>得到品级最高的新装备会自动穿上。点顶栏的兵器、防具或坐骑即可暂停换装，旧装备保留，每件甲分别记录耐久。</span></p>
+  <p><kbd>装备</kbd><span>兵器强化四式普攻。护甲每点可抵 1 点伤害，第 4、7 关开场补满。战马只在第 9 关迎战吕布前出售，移速较徒步提升 8%、13% 或 18%。</span></p>
+  <p><kbd>铜钱</kbd><span>小兵有机会掉 1 钱，精英给 1–2 钱，牙门校尉给 3–5 钱，主将给 6–10 钱。击破后自动入账。</span></p>
+  <p><kbd>物资</kbd><span>木堆、车辆和坛罐都能用兵器打碎。偶尔能找到一枚铜钱，走近拾取。</span></p>
+  <p class="keyboard-guide"><kbd>ESC / P</kbd><span>暂停征战，查看当前兵器和战技。</span></p></div><button id="got-it" class="primary">明白了</button></dialog>
+<div id="battle" hidden>
+ <div class="battle-shell">
+  <header class="battle-top"><span class="battle-heading"><svg><use href="#i-flag"/></svg><b id="stage">虎牢关</b></span><span id="room-count"></span><span id="run-difficulty"></span><span id="wave"></span><span id="kills"></span><span id="coins" aria-label="铜钱"></span><button class="icon-btn" id="pause" aria-label="暂停游戏"><svg><use href="#i-pause"/></svg></button></header>
+  <div class="hero-hud command-hud">
+   <div class="hud-general"><img id="hud-face" alt=""><div class="vitals"><div><b id="hero-status"></b><span id="hp-loss" aria-hidden="true"></span></div><span id="hp" class="life-meter" role="progressbar" aria-label="武将体力" aria-valuemin="0"><span id="hp-number" class="life-value"></span></span></div></div>
+   <div id="hud-loadout" aria-label="当前装备与武将成长"><div id="hud-gear"></div><button type="button" id="hud-training"><b>技能树</b><span id="hud-points"></span><small id="hud-xp"></small></button></div>
+   <div class="hud-abilities">
+    <button id="battle-tech" class="ability-tile" aria-keyshortcuts="Q"><span class="ability-image"></span><small><em>Q · </em>战技 <span id="tech-cost">25</span></small><b id="tech-title"></b><span id="tech-stat"></span></button>
+    <button id="battle-skill" class="ability-tile" aria-keyshortcuts="R"><span class="ability-image"></span><small><em>R · </em>绝技 <span id="skill-cost">100</span></small><b id="skill-title"></b><span id="skill-stat"></span></button>
+    <div class="war-meter"><span id="energy-count"></span><span class="energy-track"><i id="energy-fill"></i></span></div>
+   </div>
+  </div>
+  <div class="arena"><canvas id="arena" width="576" height="324" aria-label="虎牢关战场"></canvas><canvas class="enemy-health-layer" aria-hidden="true"></canvas><div id="boss-hud" hidden><img alt=""><b></b><span id="boss-health" class="life-meter" role="progressbar" aria-label="主将体力" aria-valuemin="0"><span class="life-value"></span></span><small id="boss-phase"></small></div><div id="field-combo" hidden></div><div id="loot-toast" role="status" hidden></div></div>
+  <div class="field-strip"><span id="field-note"></span><span id="current-attack" hidden></span><button id="field-attack" type="button" aria-keyshortcuts="Space" title="普攻，每按一次出一招"><kbd>空格</kbd> 普攻</button><button id="field-dodge" type="button" aria-keyshortcuts="Shift"><kbd>Shift</kbd> <span>闪避</span></button></div>
+  <div id="touchbar" role="group" aria-label="战斗操作">
+   <div class="stick" id="move-stick" aria-label="移动摇杆"><i></i><b>移动</b></div>
+   <div class="thumb-actions">
+    <button id="touch-dodge" class="thumb-action" type="button" aria-label="闪避"><b>闪避</b><small>就绪</small></button>
+    <button id="touch-tech" class="thumb-action" type="button" aria-label="释放普通战技" disabled><b>战技</b><small>25 战意</small></button>
+    <button id="touch-skill" class="thumb-action" type="button" aria-label="释放绝技" disabled><b>绝技</b><small>100 战意</small></button>
+    <button id="touch-attack" class="thumb-action" type="button" aria-label="普攻"><b>普攻</b></button>
+   </div>
+  </div>
+ </div>
+ <div id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden><div id="overlay-content"></div></div>
+</div>
+<script src="progression.js?v=10"></script><script src="assets/audio/foley.js?v=6"></script><script src="battle-audio.js?v=10"></script><script src="battle-art.js?v=10"></script><script src="arena-devices.js?v=10"></script><script src="battlefields.js?v=10"></script><script src="boss-duels.js?v=9"></script><script src="game.js?v=10"></script><script src="app.js?v=10"></script>
+</body></html>
