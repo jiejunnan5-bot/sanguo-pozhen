@@ -13,14 +13,14 @@
     set(key,value) { try { localStorage.setItem("pozhen."+key,JSON.stringify(value)); } catch {} }
   };
   let selected = storage.get("hero","guanyu");
-  if (!Object.hasOwn(heroes, selected)) selected="guanyu";
+  if (!Object.prototype.hasOwnProperty.call(heroes, selected)) selected="guanyu";
   const levels={
     recruit:{name:"新兵",hint:"敌阵较疏，敌将蓄力更久"},
     veteran:{name:"校尉",hint:"标准兵阵，需读招走位"},
     legend:{name:"无双",hint:"守军更密，追击更快，破绽更短"}
   };
   let difficulty=storage.get("difficulty","veteran");
-  if(!Object.hasOwn(levels,difficulty))difficulty="veteran";
+  if(!Object.prototype.hasOwnProperty.call(levels,difficulty))difficulty="veteran";
   function selectDifficulty(value){
     difficulty=value;
     document.querySelectorAll("[data-difficulty]").forEach(b=>{
@@ -36,12 +36,12 @@
   };
   let sound = storage.get("sound",true), playing = false, paused = false, finished = false;
   const historyData=storage.get("history",[]);
-  let history=Array.isArray(historyData)?historyData.filter(r=>r && Object.hasOwn(heroes,r.hero) && typeof r.date==="number" && Number.isFinite(r.seconds)&&Number.isInteger(r.room)&&Number.isInteger(r.kills)): [];
+  let history=Array.isArray(historyData)?historyData.filter(r=>r && Object.prototype.hasOwnProperty.call(heroes,r.hero) && typeof r.date==="number" && Number.isFinite(r.seconds)&&Number.isInteger(r.room)&&Number.isInteger(r.kills)): [];
   function soundLabel(){
     $("sound").innerHTML=icon(sound?"volume":"muted")+'<span>声音'+(sound?"开":"关")+'</span>';
     $("sound").setAttribute("aria-pressed",String(sound));
   }
-  function primeAudio(){if(sound)BattleAudio.prime?.();}
+  function primeAudio(){if(sound)window.BattleAudio?.prime?.();}
   for(const event of ["pointerdown","pointerup","keydown","click"]){
     document.addEventListener(event,primeAudio,{capture:true,passive:true});
   }
@@ -63,7 +63,7 @@
         '<div class="rotation-list"><strong>普攻招式</strong><ol>'+rotation.map(name=>'<li>'+name+'</li>').join('')+'</ol></div>'+
         track('兵器',kit.weapons,true,lv=>short(metrics(BattleGame.stats(id,lv,1,0))[0])+' 伤害/秒','weapon',id)+
         track('普通战技 · '+kit.techniques[0].energyCost+' 战意',kit.techniques.map(t=>{const stat=BattleGame.stats(id,1,1,0,t.level);return {...t,name:stat.techniqueName,detail:stat.techniqueMoves.join(' → ')};}),false,lv=>short(BattleGame.stats(id,1,1,0,lv).techniqueTotal)+' 全中伤害','technique',id)+
-        track('绝技 · '+kit.skills[0].energyCost+'–'+kit.skills.at(-1).energyCost+' 战意',kit.skills,false,lv=>{const stat=BattleGame.stats(id,1,lv);return stat.skillMoves.join(' → ')+' · 全中 '+short(stat.skillTotal)+' · '+stat.ultimateCost+' 战意';},'ultimate',id)+
+        track('绝技 · '+kit.skills[0].energyCost+'–'+kit.skills[kit.skills.length-1].energyCost+' 战意',kit.skills,false,lv=>{const stat=BattleGame.stats(id,1,lv);return stat.skillMoves.join(' → ')+' · 全中 '+short(stat.skillTotal)+' · '+stat.ultimateCost+' 战意';},'ultimate',id)+
         track('防具',kit.armors,false,lv=>'可抵 '+kit.armors[lv].capacity+' 点伤害','armor',id)+
         track('战马 · 虎牢关前发售',kit.mounts,false,lv=>'移速 '+short(BattleGame.stats(id,1,1,lv).speed),'mount',id)+
         '<button class="secondary" data-pick="'+id+'">选择'+h.name+'出征</button></article>';
@@ -300,7 +300,7 @@
       const q=branch==="technique";
       const stat=BattleGame.stats(s.hero,s.weaponLevel,q?s.skillLevel:rank,s.mountLevel,q?rank:s.techniqueLevel);
       const art=Progression.catalog(s.hero).skills[rank-1];
-      name=q?stat.techniqueMoves.at(-1):art.name;
+      name=q?stat.techniqueMoves[stat.techniqueMoves.length-1]:art.name;
       detail=q?stat.techniqueMoves.join(" → "):art.detail;
       detail+=" · 全中 "+short(q?stat.techniqueTotal:stat.skillTotal);
       energy='<small class="node-cost">'+(q?rank+' 段':art.energyCost+' 战意')+'</small>';
@@ -317,13 +317,13 @@
     const general=heroes[s.hero],catalog=Progression.catalog(s.hero);
     const description={
       technique:"每升一阶接入一招，满阶一次打完三段。整套消耗 25 战意。",
-      ultimate:"可在段间调整方向。专修至「"+catalog.skills.at(-1).name+"」共需 6 点。",
+      ultimate:"可在段间调整方向。专修至「"+catalog.skills[catalog.skills.length-1].name+"」共需 6 点。",
       vitality:"每习得一阶，上限和当前体力各增加 "+Progression.vitalityPerPoint+" 点。"
     };
     const tabs=Object.keys(branches).map(k=>'<button type="button" data-track="'+k+'" aria-pressed="'+(trainingBranch===k)+'">'+types[k]+'</button>').join("");
     const columns=Object.entries(branches).map(([k,track])=>{
       const nodes=Array.from({length:track.max},(_,i)=>treeNode(s,k,i+1)).join("");
-      const label=k==="vitality"?"体力上限":k==="technique"?catalog.techniques[0].energyCost+" 战意":catalog.skills[0].energyCost+"–"+catalog.skills.at(-1).energyCost+" 战意";
+      const label=k==="vitality"?"体力上限":k==="technique"?catalog.techniques[0].energyCost+" 战意":catalog.skills[0].energyCost+"–"+catalog.skills[catalog.skills.length-1].energyCost+" 战意";
       return '<section class="talent-branch '+k+'" data-column="'+k+'" data-active="'+(trainingBranch===k)+'"><header>'+itemIcon(k,1,null,s.hero)+'<div><h3>'+types[k]+'</h3><small>'+(track.key?'<kbd>'+track.key+' · </kbd>':'')+label+'</small></div></header><p>'+description[k]+'</p><ol>'+nodes+'</ol></section>';
     }).join("");
     box.innerHTML='<header class="training-head"><img src="assets/'+s.hero+'.png" alt=""><div><small>'+general.name+' · 等级 '+s.level+'</small><h2 id="overlay-title">技能树</h2></div><div class="point-total"><strong>'+s.skillPoints+'</strong><span>可用技能点</span></div><button class="training-x" type="button" aria-label="关闭技能树">×</button></header>'+
@@ -452,12 +452,12 @@
     }
     if(e.key!=="Tab")return;
     const buttons=[...$("overlay-content").querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetWidth>0);
-    if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1)?.focus();}
-    else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0]?.focus();}
+    if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[buttons.length-1]?.focus();}
+    else if(!e.shiftKey&&document.activeElement===buttons[buttons.length-1]){e.preventDefault();buttons[0]?.focus();}
   });
   function backgroundInert(value){document.querySelectorAll("body>header,body>main,body>footer").forEach(el=>el.inert=value);}
   function leave(){
-    window.BattleGame.destroy();playing=false;paused=false;finished=false;menuFrom="";
+    window.BattleGame?.destroy();playing=false;paused=false;finished=false;menuFrom="";
     $("battle").hidden=true;$("game-overlay").hidden=true;document.querySelector(".battle-shell").inert=false;backgroundInert(false);
     document.body.style.overflow="";location.hash="lobby";showView();$("start").focus({preventScroll:true});
   }
@@ -586,13 +586,21 @@
     const first=box.querySelector("button");first.before(recap,tally);
   }
   function start(){
+    if(playing&&!finished)return;
+    $("start-error").hidden=true;
     playing=true;paused=false;finished=false;campRoom=0;menuFrom="";trainingBranch="technique";overlayKey="";lastState=null;document.body.style.overflow="hidden";backgroundInert(true);
     $("battle").hidden=false;$("game-overlay").hidden=true;document.querySelector(".battle-shell").inert=false;$("pause").disabled=false;$("loot-toast").hidden=true;
     $("hp-loss").textContent="";
     document.querySelector(".vitals").classList.remove("took-hit");
     $("hud-face").src="assets/"+selected+".png";
     $("arena").setAttribute("tabindex","-1");$("arena").focus({preventScroll:true});
-    window.BattleGame.start({hero:selected,difficulty,canvas:$("arena"),sound,onState:updateHUD,onFinish:finish});
+    try{
+      window.BattleGame.start({hero:selected,difficulty,canvas:$("arena"),sound,onState:updateHUD,onFinish:finish});
+    }catch(error){
+      console.error("无法开启战场",error);
+      leave();
+      $("start-error").hidden=false;
+    }
   }
   $("start").onclick=start;$("pause").onclick=()=>window.BattleGame.pause(!paused);
   $("hud-training").onclick=openTraining;
@@ -631,17 +639,11 @@
     document.addEventListener("visibilitychange",()=>{if(document.hidden)reset();});
   }
   joystick($("move-stick"),(x,y)=>window.BattleGame.move(x,y));
-  function prepareStart(){
-    const button=$("start"), label=button.innerHTML;
-    button.disabled=true;button.textContent="整军中…";
-    Promise.all([BattleArt.ready,Battlefields.ready]).then(([unitsReady])=>{
-      button.disabled=false;
-      if(unitsReady===false){
-        button.textContent="重载战场素材";
-        button.title="角色素材未能载入，点击重新加载";
-        button.onclick=()=>location.reload();
-      }else button.innerHTML=label;
-    });
+  if(![window.Progression,window.BattleGame,window.BattleArt,window.Battlefields,window.BossDuels,window.BattleAudio,window.ArenaDevices].every(Boolean)){
+    $("start-error").hidden=false;
+    $("start").onclick=()=>location.reload();
+    $("start").textContent="重新载入游戏";
+    return;
   }
-  selectDifficulty(difficulty);soundLabel();renderHeroes();showView();prepareStart();
+  selectDifficulty(difficulty);soundLabel();renderHeroes();showView();
 })();

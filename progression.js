@@ -74,7 +74,7 @@
     return Math.max(0,Math.min(amount,maxHp-currentHp));
   }
   function training(profile, branch, rank) {
-    if (!Object.hasOwn(branches,branch) || !Number.isInteger(rank)) return null;
+    if (!Object.prototype.hasOwnProperty.call(branches,branch) || !Number.isInteger(rank)) return null;
     const spec=branches[branch], cost=spec.costs[rank-1], requiredLevel=spec.levels[rank-1];
     if (cost===undefined) return null;
     const current=profile[spec.stat];
@@ -84,7 +84,7 @@
   let generation = 0;
 
   function create(hero) {
-    if (!Object.hasOwn(heroKit, hero)) hero = "guanyu";
+    if (!Object.prototype.hasOwnProperty.call(heroKit, hero)) hero = "guanyu";
     const track = catalog(hero);
     const serial = ++generation;
     const state = {
@@ -144,7 +144,7 @@
 
 
     function gainXP(tier) {
-      if (!Object.hasOwn(xpAwards,tier) || !state.xpNext) return {levels:0,heal:0};
+      if (!Object.prototype.hasOwnProperty.call(xpAwards,tier) || !state.xpNext) return {levels:0,heal:0};
       const oldLevel=state.level;
       state.xp+=xpAwards[tier];
       while (state.xpNext && state.xp>=state.xpNext) {
@@ -164,7 +164,7 @@
       return {levels,heal};
     }
     function spendPoint(branch, targetRank) {
-      if (!Object.hasOwn(branches,branch)) return {ok:false,heal:0};
+      if (!Object.prototype.hasOwnProperty.call(branches,branch)) return {ok:false,heal:0};
       const {stat}=branches[branch], next=state[stat]+1;
       const quote=training(state,branch,targetRank===undefined?next:targetRank);
       if (!quote?.eligible) return {ok:false,heal:0};
@@ -183,7 +183,7 @@
       mount: {levels: track.mounts, stat:"mountLevel", label:"移动速度"}
     };
     function equip(type,rank) {
-      if (!Object.hasOwn(gear,type) || !Number.isInteger(rank) || !state.ownedGear[type].includes(rank))
+      if (!Object.prototype.hasOwnProperty.call(gear,type) || !Number.isInteger(rank) || !state.ownedGear[type].includes(rank))
         return {ok:false,reason:"尚未持有此装备"};
       state[gear[type].stat]=rank;
       updateEquipment();
@@ -285,7 +285,7 @@
       const effect={heal:0,coins:-item.price,weaponLevel:0,mountLevel:0,armorLevel:0};
       if (gear[item.type]) {
         const type=item.type,rank=item.rank,held=state.ownedGear[type];
-        effect.equipped=rank>held.at(-1);
+        effect.equipped=rank>held[held.length-1];
         state.ownedGear=Object.freeze({...state.ownedGear,[type]:Object.freeze([...held,rank].sort((a,b)=>a-b))});
         if (type==="armor"){
           const points=state.armorDurability.slice();

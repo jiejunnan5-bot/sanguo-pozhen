@@ -6,15 +6,20 @@
   const sizes = [61,59,62,39,39,48,44,52,74,70,78];
   const colors = ['#80e6a4','#9cdeff','#ffb16c'];
   const indexes = new Map(names.map((name, i) => [name, i]));
+  const requests = [];
   function load(path) {
     const im = new Image();
+    requests.push(new Promise(resolve => {
+      im.onload = () => resolve(true);
+      im.onerror = () => resolve(false);
+    }));
     im.src = 'assets/' + path;
     return im;
   }
   const bodies = load('combatants.webp'), spirits = load('spirit-atlas.webp'), heads = load('weaponheads.webp');
   const motion = load('combat-motion.webp'), marching=load('marching.webp'), forms=load('normal-forms.webp');
   const army=load('army-strides.webp'),cavalry=load('cavalry-strides.webp'),riders=load('riding-poses.webp');
-  const ready = Promise.all([bodies,spirits,heads,motion,marching,forms,army,cavalry,riders].map(im=>im.decode())).then(() => true, () => false);
+  const ready = Promise.all(requests).then(results => results.every(Boolean));
   const loaded = im => im.complete && im.naturalWidth > 0;
   const round = Math.round;
   function line(c, points, color, width=1) {
@@ -35,11 +40,36 @@
   const palms=[[62,49],[63,49],[63,49],[59,48],[61,47],[62,49],[61,47],[64,49],[66,52],[64,50],[65,51]];
   const handTravel=[[0,0],[0,1],[-2,1],[-3,0],[-2,-1],[0,-2],[2,-1],[3,0],[2,1],[-4,-4],[-8,-7],[-10,-9],[3,-1],[10,-5],[14,-6],[10,-4],[-7,3],[-12,6],[6,0],[2,0]];
   const tints=new Map();
-  let bowStance;
+  const cloth=['#257752','#5485b4','#ad4a33','#9a5741','#47695a','#6a647a','#946449','#795651','#a34b39','#4c7794','#ae3941'];
+  // Draw at the same 80px scale and palm position as the painted foot soldiers.
+  // This keeps targets, hit flashes and weapon contact visible during a slow first visit.
+  function fieldSoldier(c,row,frame,x,y,size,tint=''){
+    const dx=handTravel[frame][0],dy=handTravel[frame][1];
+    const stride=frame>0&&frame<9?Math.sin(frame*Math.PI/4)*5:0;
+    const coat=tint||cloth[row],dark=tint||'#302c34',metal=tint||(row<3||row>6?'#cba767':'#9fa6a4'),skin=tint||'#e3b27e';
+    c.save();c.translate(x,y);c.scale(size/80,size/80);
+    line(c,[[36,54],[29-stride,65],[26-stride,73]],dark,7);
+    line(c,[[44,53],[50+stride,64],[52+stride,73]],dark,7);
+    shape(c,[[35,27],[48,27],[54,42],[51,50],[57,63],[39,59],[21,65],[27,46],[24,40]],coat,dark);
+    line(c,[[28,32],[38,37],[48,31]],metal,3);
+    line(c,[[31,47],[51,48]],metal,3);
+    line(c,[[43,51],[46,59]],metal,2);
+    shape(c,[[34,15],[47,14],[50,21],[47,30],[37,30],[33,25]],skin,dark);
+    shape(c,[[30,18],[33,12],[37,9],[46,10],[51,15],[52,19],[41,17],[33,22]],metal,dark);
+    if(row<3||row>6)line(c,[[38,12],[34,7],[29,9],[25,14]],coat,4);
+    if(row===0||row===2)shape(c,[[35,25],[43,28],[48,24],[45,35],[row===0?37:40,row===0?44:34]],dark);
+    c.fillStyle=dark;c.fillRect(45,20,2,2);
+    const hx=palms[row][0]+dx,hy=palms[row][1]+dy;
+    line(c,[[49,34],[53+dx*.4,43+dy*.4],[hx,hy]],dark,6);
+    line(c,[[49,34],[53+dx*.4,42+dy*.4],[hx,hy]],metal,3);
+    c.fillStyle=skin;c.fillRect(hx-2,hy-2,4,4);c.restore();
+  }
+  let bowStance,bowSource;
   function bowTorso(c,x,y,size){
-    if(!bowStance){
-      const source=loaded(motion)?motion:bodies;
-      if(!loaded(source))return;
+    const source=loaded(motion)?motion:bodies;
+    if(!loaded(source)){fieldSoldier(c,4,0,x,y,size);return;}
+    if(bowSource!==source){
+      bowSource=source;
       bowStance=document.createElement('canvas');bowStance.width=bowStance.height=80;
       const ink=bowStance.getContext('2d');
       ink.drawImage(source,0,320,80,80,0,0,80,80);
@@ -56,12 +86,12 @@
   }
   function bodyLayer(c,row,frame,x,y,size,crop=80,tint='') {
     const source=loaded(motion)?motion:bodies;
-    if(!loaded(source))return;
+    if(!loaded(source)){fieldSoldier(c,row,frame,x,y,size,tint);return;}
     const col=source===motion?frame:Math.min(11,frame);
     if(!tint){
       c.drawImage(source,col*80,row*80,80,crop,round(x),round(y),size,size*crop/80);return;
     }
-    const key=row+'/'+col+'/'+tint;
+    const key=(source===motion?'m':'b')+row+'/'+col+'/'+tint;
     let tile=tints.get(key);
     if(!tile){
       tile=document.createElement('canvas');tile.width=tile.height=80;
@@ -135,6 +165,18 @@
   // Coordinates on the six painted keys, measured at the saddle seat and bit.
   const saddleX=[54,55,58,57,55,55],saddleY=[58,52,64,73,59,59];
   const bitX=[96,92,99,102,98,98],bitY=[49,46,54,70,55,52];
+  function fieldHorse(c,coat,idle,stride){
+    const hide=['#956248','#c6bcaa','#544b49','#ac6550'][coat],edge='#443b37';
+    c.save();c.scale(idle,idle);
+    for(const [x,swing] of [[-19,1],[-12,-1],[11,-1],[16,1]]){
+      line(c,[[x,-21],[x+swing*stride,-10],[x+swing*stride-2,-2]],edge,3.5);
+    }
+    line(c,[[-21,-28],[-27,-26],[-33,-15]],edge,4);
+    shape(c,[[-23,-28],[-17,-33],[8,-31],[14,-42],[16,-46],[21,-45],[23,-49],[25,-42],[32,-39],[31,-35],[23,-36],[18,-24],[9,-18],[-15,-18],[-23,-22]],hide,edge);
+    shape(c,[[10,-31],[13,-43],[17,-49],[20,-45],[16,-37]],edge);
+    line(c,[[-12,-31],[4,-30],[5,-25],[-12,-25]],'#956840',3);
+    c.fillStyle=edge;c.fillRect(24,-40,2,2);c.restore();
+  }
   function mountedUnit(c,kind,x,y,face,phase,moving,stage,style,type,angle,p,level,recoil,guard,clock,hit){
     const row=indexes.get(kind),hero=row<3,actor=hero?row:row===9?4:3;
     const coat=(horseCoats[kind]||horseCoats.rider)[level-1]??0;
@@ -145,7 +187,7 @@
     let sx,sy,mx,my;
     c.save();c.translate(round(x),round(y));c.scale(face,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
     ellipse(c,0,1,32*scale,4.6*scale,'rgba(12,14,17,.40)',hero?colors[row]:null);
-    if(walk&&loaded(cavalry)){
+    if((walk||!loaded(bodies))&&loaded(cavalry)){
       c.drawImage(cavalry,frame*112,coat*112,112,112,-56*scale,-104*scale,112*scale,112*scale);
       sx=(marker(saddleX)-56)*scale;sy=(marker(saddleY)-104)*scale;
       mx=(marker(bitX)-56)*scale;my=(marker(bitY)-104)*scale;
@@ -153,6 +195,7 @@
       // A planted four-hoof pose uses its own bridle and seat anchors.
       const idle=scale*1.35,breath=1+.006*Math.sin(clock*3+row);
       if(loaded(bodies))c.drawImage(bodies,0,(11+coat)*80,80,80,-37*idle,-75*idle*breath,80*idle,80*idle*breath);
+      else fieldHorse(c,coat,idle,walk?Math.sin(phase)*4:0);
       sx=-idle;sy=-31*idle*breath;mx=28*idle;my=-38*idle*breath;
     }
     const form=formKeys.indexOf(style),committed=form>=0&&(stage==='strike'||stage==='warn'&&p>.82||stage==='recover'&&p<.33);
@@ -171,12 +214,20 @@
       ellipse(c,sx-11*rs,sy+6*rs,1.8*rs,2.1*rs,level===3?'#e7b35a':'#bba573','#65492c');
     }
     c.translate(sx,hipY);c.rotate(tilt);
+    const palm=seatedHands[actor][pose];
+    let hx=(palm[0]-52)*rs,hy=(palm[1]-56)*rs;
     if(loaded(riders)){
       c.save();if(hit||guard)c.filter=guard?'brightness(1.14) saturate(.78)':'brightness(1.55)';
       c.drawImage(riders,pose*112,actor*112,112,112,-52*rs,-56*rs,112*rs,112*rs);c.restore();
+    }else{
+      // Keep the hips on the saddle while the seated animation is in flight.
+      const frame=cellFor(stage,p,0,recoil,hero);
+      c.save();c.beginPath();c.rect(-42*rs,-45*rs,84*rs,54*rs);c.clip();
+      bodyLayer(c,row,frame,-41*rs,-45*rs,80*rs,54);c.restore();
+      line(c,[[0,5*rs],[12*rs,12*rs],[9*rs,24*rs],[14*rs,24*rs]],'#443a36',5*rs);
+      hx=(palms[row][0]+handTravel[frame][0]-41)*rs;hy=(palms[row][1]+handTravel[frame][1]-45)*rs;
     }
     c.restore();
-    const palm=seatedHands[actor][pose],hx=(palm[0]-52)*rs,hy=(palm[1]-56)*rs;
     return {handX:round(x+face*(sx+cs*hx-sn*hy)),handY:round(y+hipY+sn*hx+cs*hy),topY:round(y+hipY-39*rs),
       enemyWeapon:hero?null:bladePose(kind,face,angle,type,stage,p)};
   }
@@ -715,7 +766,7 @@
         path.push([along[0]*distance+side[0]*offset,along[1]*distance+side[1]*offset]);
       }
       line(c,path,'#412c36',5.2);line(c,path,'#b3532c',3.0);line(c,path,'#ffd376',1.35);
-      if(t<.44){const [px,py]=path.at(-1);spark(c,px,py,3.7*(1-t),'#fff0bb');}
+      if(t<.44){const [px,py]=path[path.length-1];spark(c,px,py,3.7*(1-t),'#fff0bb');}
     }
     // Debris is ejected to the sides, leaving the shadowed tiger mask legible.
     for(let i=0;i<6+level*2;i++){

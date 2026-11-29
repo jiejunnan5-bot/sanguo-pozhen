@@ -11,6 +11,7 @@
   }
   const local = location.protocol === 'file:';
   const vorbis = Boolean(document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'));
+  const foleyScript=document.querySelector('script[src*="/foley.js"]');
   const asset = (name,format=vorbis?'ogg':'mp3') => 'assets/audio/' + name + '.' + format;
   const musicLevel=.42;
   const decay = {
@@ -45,7 +46,8 @@
   }
 
   function create({enabled=true}={}) {
-    let ctx, main, scoreBus, fxBus, noiseBuffer, foley;
+    let ctx, main, scoreBus, fxBus, noiseBuffer, foley, foleyClips;
+    let mediaOnly=false;
     let allowed=Boolean(enabled), paused=false, unlocked=false, ended=false, disposed=false;
     let wanted='', loading='', generation=0, pauseTimer=0, current=null, cueRoot=50;
     const voices=new Set(), recent=new Map(), decoded=new Map(), pending=new Map();
@@ -56,8 +58,22 @@
       else {param.cancelScheduledValues(now);param.setValueAtTime(param.value,now);}
       param.linearRampToValueAtTime(target,now+seconds);
     };
+    function loadFoley() {
+      const bank=window.CombatFoley;
+      if(!bank||!ctx||disposed)return;
+      try{
+        const raw=atob(bank.pcm),buffer=ctx.createBuffer(1,raw.length/2,bank.rate);
+        const frames=buffer.getChannelData(0);
+        for(let i=0;i<frames.length;i++){
+          const sample=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);
+          frames[i]=(sample>=32768?sample-65536:sample)/32768;
+        }
+        foley=buffer;
+        foleyClips=bank.clips;
+      }catch{ /* Synthesized combat sounds remain available. */ }
+    }
     function init() {
-      if(ctx||disposed)return;
+      if(ctx||disposed||mediaOnly)return;
       ctx=primed&&primed.state!=='closed'?primed:newContext();primed=null;
       if(!ctx)return;
       const limiter=ctx.createDynamicsCompressor();
@@ -80,20 +96,13 @@
       noiseBuffer=ctx.createBuffer(1,frames,ctx.sampleRate);
       const values=noiseBuffer.getChannelData(0);
       for(let i=0;i<frames;i++)values[i]=Math.random()*2-1;
-      const bank=window.CombatFoley;
-      if(bank){
-        const raw=atob(bank.pcm);foley=ctx.createBuffer(1,raw.length/2,bank.rate);
-        const frames=foley.getChannelData(0);
-        for(let i=0;i<frames.length;i++){
-          const sample=raw.charCodeAt(2*i)|(raw.charCodeAt(2*i+1)<<8);
-          frames[i]=(sample>=32768?sample-65536:sample)/32768;
-        }
-      }
       ctx.onstatechange=()=>{
         if(ctx.state!=='running'||!audible())return;
         for(const [id,stamp] of pending){if(performance.now()-stamp<220)play(id);}
         pending.clear();sync();
       };
+      if(window.CombatFoley)loadFoley();
+      else foleyScript?.addEventListener('load',loadFoley,{once:true});
     }
     function disposeVoice(v) {
       if(!voices.delete(v))return;
@@ -179,7 +188,17 @@
       if(disposed)return;
       unlocked=true;
       if(!allowed)return;
-      try{init();if(audible())wake(ctx);output();}catch{sync();}
+      try{init();}catch{
+        // Discard an incomplete graph so combat and pause can use the media fallback.
+        const failed=ctx;
+        mediaOnly=true;
+        ctx=main=scoreBus=fxBus=noiseBuffer=foley=null;
+        if(failed){
+          failed.onstatechange=null;
+          try{failed.close().catch(()=>{});}catch{}
+        }
+      }
+      try{if(audible())wake(ctx);output();}catch{sync();}
     }
     function primeRun(){
       if(!allowed||paused||disposed)return;
@@ -247,8 +266,8 @@
       drum(t+.10,95,.27*v);air(t+.11,1350,440,.6,.18,.23*v);
     }
     function sample(id,t,level=1) {
-      const clip=window.CombatFoley?.clips[id];
-      if(!clip||!foley)return false;
+      const clip=foleyClips?.[id];
+      if(!clip)return false;
       const source=ctx.createBufferSource(),levelNode=ctx.createGain(),rate=foley.sampleRate;
       source.buffer=foley;source.playbackRate.value=.95+.10*Math.random();
       levelNode.gain.value=level*(.94+.06*Math.random());
@@ -376,6 +395,7 @@
     }
     function destroy() {
       if(disposed)return;disposed=true;clearTimeout(pauseTimer);generation++;
+      foleyScript?.removeEventListener('load',loadFoley);
       if(activePrime===primeRun)activePrime=null;
       pending.clear();
       for(const v of [...voices])disposeVoice(v);

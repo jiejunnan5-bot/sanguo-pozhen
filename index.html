@@ -44,6 +44,7 @@
     <h1>虎牢关之战</h1><p class="eng-title">BATTLE OF HULAO PASS</p>
     <p class="intro">提一柄寻常兵刃，出先锋营，过军粮渡，虎牢关前会吕布。</p>
     <div class="difficulty-row" role="group" aria-label="征战难度"><span>征战难度</span><button data-difficulty="recruit">新兵</button><button data-difficulty="veteran">校尉</button><button data-difficulty="legend">无双</button><small id="difficulty-hint"></small></div><div class="hero-actions"><button id="start" class="primary"><svg><use href="#i-play"/></svg>开始征战</button><button class="secondary guide"><svg><use href="#i-pad"/></svg>操作指南</button></div>
+    <p id="start-error" role="alert" hidden>战场未能开启。<a href="">重新载入游戏</a></p>
    </div>
    <div class="banner-coord"><span class="crosshair"></span> 关隘 · 虎牢</div>
    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
@@ -64,7 +65,7 @@
  <section id="heroes" class="view subview" hidden><div class="section-head"><div class="head-title"><svg><use href="#i-book"/></svg><h2>武将图鉴</h2><small>WARRIOR CODEX</small></div></div><div id="codex" class="codex-grid"></div></section>
  <section id="history" class="view subview" hidden><div class="section-head"><div class="head-title"><svg><use href="#i-record"/></svg><h2>征战记录</h2><small>BATTLE RECORDS</small></div></div><div id="records"></div></section>
 </main>
-<footer class="wrap"><span><i></i> 三国破阵 <em>/</em> THREE KINGDOMS</span><span>单机模式 <em>·</em> VER 10.0</span></footer>
+<footer class="wrap"><span><i></i> 三国破阵 <em>/</em> THREE KINGDOMS</span><span>单机模式 <em>·</em> VER 10.1</span></footer>
 <dialog id="guide-dialog"><div class="dialog-top"><div class="head-title"><svg><use href="#i-pad"/></svg><h2>操作指南</h2></div><button id="close-guide" class="icon-btn" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
  <div class="guide-list">
   <p class="touch-guide"><kbd>移动 / 攻击</kbd><span>左手拖摇杆走位，右手点普攻。武将朝身边的敌人或物件出招，每点一次接一式。</span></p>
@@ -108,5 +109,5 @@
  </div>
  <div id="game-overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title" hidden><div id="overlay-content"></div></div>
 </div>
-<script src="progression.js?v=10"></script><script src="assets/audio/foley.js?v=6"></script><script src="battle-audio.js?v=10"></script><script src="battle-art.js?v=10"></script><script src="arena-devices.js?v=10"></script><script src="battlefields.js?v=10"></script><script src="boss-duels.js?v=9"></script><script src="game.js?v=10"></script><script src="app.js?v=10"></script>
+<script src="progression.js?v=10.1"></script><script async src="assets/audio/foley.js?v=6"></script><script src="battle-audio.js?v=10.1"></script><script src="battle-art.js?v=10.1"></script><script src="arena-devices.js?v=10"></script><script src="battlefields.js?v=10.1"></script><script src="boss-duels.js?v=9"></script><script src="game.js?v=10.1"></script><script src="app.js?v=10.1" onerror="document.getElementById('start-error').hidden=false;document.getElementById('start').onclick=function(){location.reload()}"></script>
 </body></html>

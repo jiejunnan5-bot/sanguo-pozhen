@@ -3,10 +3,15 @@
   'use strict';
   const width = 576, height = 324;
   const scenery = new Image(), propSheet = new Image();
-  scenery.src='assets/arena-atlas.webp';
-  propSheet.src='assets/props-atlas.webp';
-  const artReady=Promise.all([scenery.decode(),propSheet.decode()]).catch(()=>{});
-  const hasArt=()=>scenery.complete&&scenery.naturalWidth>0&&propSheet.complete&&propSheet.naturalWidth>0;
+  function load(sheet,file){
+    return new Promise(resolve=>{
+      sheet.onload=()=>resolve(true);
+      sheet.onerror=()=>resolve(false);
+      sheet.src='assets/'+file;
+    });
+  }
+  const artReady=Promise.all([load(scenery,'arena-atlas.webp'),load(propSheet,'props-atlas.webp')]);
+  const loaded=sheet=>sheet.complete&&sheet.naturalWidth>0;
   const propKinds=['stone','logs','wagon','grain','crates','pillar','stump','coil','barrels','drum','ruin','cartwreck','stakes','lion'];
   const propRects=[[2,9,84,70],[2,14,84,59],[2,8,84,71],[2,16,84,56],[2,8,84,72],[19,2,49,84],[2,11,84,65],[2,10,84,68],[2,5,84,77],[11,2,66,84],[2,2,84,84],[2,10,84,68],[2,10,84,68],[9,2,69,84]];
   const stages = [
@@ -420,14 +425,14 @@
   }
   function drawGroundProp(c,ob) {
     const {type,x,y,w,h}=ob, id=propKinds.indexOf(type);
-    if(!hasArt()||id<0){prop(c,type,x,y,w,h);return;}
+    if(!loaded(propSheet)||id<0){prop(c,type,x,y,w,h);return;}
     const [cx,cy,sw,sh]=propRects[id],dw=w+3,dh=Math.min(h+22,Math.round(dw*sh/sw));
     c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
     oval(c,'rgba(24,20,24,.32)',x+w*.52+1,y+h,w*.55,3.3);
     c.drawImage(propSheet,(id%4)*88+cx,Math.floor(id/4)*88+cy,sw,sh,x-1,y+h-dh,dw,dh);
     c.restore();
   }
-  function paintIllustratedRoom(c,room,obstacles) {
+  function paintIllustratedRoom(c,room) {
     const idx=room-1;
     c.drawImage(scenery,(idx%3)*width,Math.floor(idx/3)*height,width,height,0,0,width,height);
     const shade=c.createLinearGradient(0,0,0,height);
@@ -454,24 +459,25 @@
         }
       }
     }
-    for(const ob of obstacles)drawGroundProp(c,ob);
   }
   function makeCached(room,seed,obstacles) {
-    const s=stages[room-1],rng=random(seed),base=document.createElement('canvas');
+    const s=stages[room-1],base=document.createElement('canvas');
     base.width=width;base.height=height;
     const c=base.getContext('2d');c.imageSmoothingEnabled=false;
-    let illustrated=false;
-    function upgrade(){
-      if(illustrated||!hasArt())return;
-      paintIllustratedRoom(c,room,obstacles);illustrated=true;
+    let lastScenery,lastProps;
+    function refresh(){
+      const illustrated=loaded(scenery),paintedProps=obstacles.length>0&&loaded(propSheet);
+      if(illustrated===lastScenery&&paintedProps===lastProps)return illustrated;
+      lastScenery=illustrated;lastProps=paintedProps;
+      if(illustrated)paintIllustratedRoom(c,room);
+      else {
+        const rng=random(seed);
+        sky(c,s,rng);terrain(c,s,rng);groundSeal(c,s);backdrop(c,s,rng);edging(c,s,rng);
+      }
+      for(const ob of obstacles)drawGroundProp(c,ob);
+      return illustrated;
     }
-    if(hasArt())upgrade();
-    else {
-      sky(c,s,rng);terrain(c,s,rng);groundSeal(c,s);backdrop(c,s,rng);edging(c,s,rng);
-      for(const ob of obstacles)prop(c,ob.type,ob.x,ob.y,ob.w,ob.h);
-      artReady.then(upgrade);
-    }
-    return {base,get illustrated(){return illustrated;}};
+    return {base,refresh};
   }
   const hazardPlans=[
     [],[],[],[],[[319,114,21,6.8]],[],
@@ -560,7 +566,7 @@
       shape(c,'#bf835d',[[-4,-14],[0,-15],[-2,-11],[-3,-5],[-5,-6],[-6,-10]]);
       rect(c,'#704a3c',2,-11,3,7);oval(c,'#cc9a73',0,-19,5.5,2);
       oval(c,'#604439',0,-19,3.5,1);rect(c,'#d9ac81',-5,-14,2,1);
-    }else if(hasArt()){
+    }else if(loaded(propSheet)){
       const id=propKinds.indexOf(type), [cx,cy,sw,sh]=propRects[id];
       c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
       c.drawImage(propSheet,(id%4)*88+cx,Math.floor(id/4)*88+cy,sw,sh,-w/2,-h,w,h);
@@ -615,9 +621,10 @@
     return {
       obstacles,hazards,hazardPhase,breakables,drawContainer,devices,props,
       draw(c,t,cleared=false) {
+        const illustrated=picture.refresh();
         c.save();c.scale(W/width,H/height);c.imageSmoothingEnabled=false;c.drawImage(base,0,0);
-        if(!picture.illustrated)for(const x of flags)flag(c,x,26,t,s.flag,s.scene==='river');
-        if(!picture.illustrated)for(const x of lights)fire(c,x,s.scene==='burned'?48:53,t+x*.01,s.scene!=='burned');
+        if(!illustrated)for(const x of flags)flag(c,x,26,t,s.flag,s.scene==='river');
+        if(!illustrated)for(const x of lights)fire(c,x,s.scene==='burned'?48:53,t+x*.01,s.scene!=='burned');
         if(s.scene==='city')for(const p of flakes){const y=(p.y+t*(62+10*p.rate))%height,x=width+(p.x-t*23)%width;rect(c,'rgba(188,210,218,.25)',x%width,y,1,3);}
         if(s.scene==='burned')for(const p of flakes){const x=(p.x+t*(5+p.rate*2))%width,y=height-((p.y+t*(9+p.rate*3))%height);rect(c,'rgba(238,156,91,.59)',x,y,1,2);}
         if(s.scene==='river')for(const p of flakes){const x=(p.x+t*(3+p.rate*3))%width;rect(c,'#99aca5',x,40+(p.y%12),3,1);}

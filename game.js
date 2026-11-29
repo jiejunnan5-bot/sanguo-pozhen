@@ -310,8 +310,8 @@
   }
   function start({hero='guanyu',difficulty='veteran',canvas,onState,onFinish,sound:enabled=true}){
     if(!canvas?.getContext)throw new TypeError('缺少战场画布');
-    destroy();if(!Object.hasOwn(styles,hero))hero='guanyu';
-    if(!Object.hasOwn(difficulties,difficulty))difficulty='veteran';
+    destroy();if(!Object.prototype.hasOwnProperty.call(styles,hero))hero='guanyu';
+    if(!Object.prototype.hasOwnProperty.call(difficulties,difficulty))difficulty='veteran';
     canvas.width=W;canvas.height=H;canvas.style.imageRendering='pixelated';
     const healthLayer=canvas.parentElement?.querySelector('.enemy-health-layer'),bossHUD=canvas.parentElement?.querySelector('#boss-hud');
     const config=styles[hero],progress=window.Progression.create(hero);
@@ -451,7 +451,7 @@
     return base*part.power;
   }
   function stats(hero,weaponLevel=1,skillLevel=1,mountLevel=0,techniqueLevel=1){
-    if(!Object.hasOwn(styles,hero))hero='guanyu';
+    if(!Object.prototype.hasOwnProperty.call(styles,hero))hero='guanyu';
     const rank=(value,min,max)=>clamp(Math.trunc(Number(value))||min,min,max);
     weaponLevel=rank(weaponLevel,1,4);skillLevel=rank(skillLevel,1,4);mountLevel=rank(mountLevel,0,3);techniqueLevel=rank(techniqueLevel,1,3);
     const tracks=window.Progression.catalog(hero);
@@ -462,7 +462,7 @@
     const total=(parts,isSkill)=>parts.reduce((sum,part)=>sum+Math.round(partDamage(state,part,isSkill)*10),0)/10;
     const cycle=normal.reduce((sum,part)=>sum+part.duration+part.recovery,0);
     return {attackNames:normal.map(part=>part.name),attackTotal:total(normal,false),attackCycle:Math.round(cycle*1000)/1000,skillTotal:total(special,true),skillMoves:special.map(part=>part.name),
-      techniqueName:techniques[hero].name,techniqueMoves:technique.map(p=>p.name),techniqueDetail:technique.at(-1).detail,techniqueReach:Math.max(...technique.map(p=>p.reach)),
+      techniqueName:techniques[hero].name,techniqueMoves:technique.map(p=>p.name),techniqueDetail:technique[technique.length-1].detail,techniqueReach:Math.max(...technique.map(p=>p.reach)),
       techniqueCost:tracks.techniques[techniqueLevel-1].energyCost,ultimateCost:tracks.skills[skillLevel-1].energyCost,
       techniqueTotal:total(technique,false),speed:Math.round(state.config.speed*tracks.mounts[mountLevel].multiplier*100)/100};
   }
@@ -636,11 +636,11 @@
       if(a.special){
         if(part.mark)a.mark={x:s.x,y:s.y,angle};
         effect(s.hero==='guanyu'?'dragonfall':'roar',center.x,center.y,angle,part.reach,s.config.color,.42);
-        Object.assign(s.fx.at(-1),{level:s.progress.profile.skillLevel,partIndex:a.i,branches:part.branches});
+        Object.assign(s.fx[s.fx.length-1],{level:s.progress.profile.skillLevel,partIndex:a.i,branches:part.branches});
       }
       if(part.halfAngle){
         effect('shout',s.x,s.y-10,angle,part.reach,'#eac39f',.32);
-        Object.assign(s.fx.at(-1),{halfAngle:part.halfAngle,level:s.progress.profile.techniqueLevel});
+        Object.assign(s.fx[s.fx.length-1],{halfAngle:part.halfAngle,level:s.progress.profile.techniqueLevel});
       }
       else if(!a.special)for(const theta of crackAngles(angle,part.branches)){
         if(a.technique&&part.form==='chop')effect('bladeDrop',s.x,s.y,theta,part.reach,s.config.color,.24);
@@ -931,7 +931,7 @@
       if(core?dist<=a.inner:dist>a.inner&&dist<=a.outer)
         hurt(enemyDamage(e,'field'),Math.atan2(s.y-a.y,s.x-a.x));
       effect('halberdImpact',a.x,a.y,a.angle,a.outer,'',.25);
-      Object.assign(s.fx.at(-1),{ring:a.ring,inner:a.inner,outer:a.outer});
+      Object.assign(s.fx[s.fx.length-1],{ring:a.ring,inner:a.inner,outer:a.outer});
       s.shake=Math.max(s.shake,2.6);sound('enemy-smash');
       if(core){
         a.ring='rim';a.label='八门戟阵 · 入心';a.wind=.76*s.rules.wind;a.left=a.wind;
@@ -1513,7 +1513,10 @@
         reach:part.type==='thrust'?tipLength(part,t):part.reach,t,partIndex:action.i,type:part.type,
         sweep:part.sweep,reverse:part.reverse,wings:part.wings,echoMark:part.echoMark,finisher:action.i===action.parts.length-1});
     }
-    const roar=s.fx.findLast(f=>f.type==='roar');
+    let roar;
+    for(let i=s.fx.length-1;i>=0;i--){
+      if(s.fx[i].type==='roar'){roar=s.fx[i];break;}
+    }
     if(roar)window.BattleArt.roar(c,{x:roar.x,y:roar.y,angle:roar.angle,reach:roar.reach,level:roar.level,
       t:1-roar.life/roar.max,partIndex:roar.partIndex,branches:roar.branches});
     for(const b of s.hostile){
